@@ -2,39 +2,39 @@
 
 ## Description
 
-<!-- Ce que fait la PR et pourquoi : le problème constaté, puis la solution. -->
+<!-- What the PR does and why: the problem observed, then the solution. -->
 
-## Issue liée
+## Related issue
 
 Closes #
 
-## Type de changement
+## Type of change
 
-- [ ] Correction de bug
-- [ ] Nouvelle fonctionnalité
-- [ ] Refactorisation
-- [ ] Style / interface
-- [ ] Build / dépendances
+- [ ] Bug fix
+- [ ] New feature
+- [ ] Refactoring
+- [ ] Style / UI
+- [ ] Build / dependencies
 - [ ] Documentation
-- [ ] Correctif de sécurité
+- [ ] Security fix
 - [ ] Configuration / maintenance
 
-## Vérification
+## Verification
 
-<!-- Commandes réellement lancées et leur résultat (ex. `composer ci` → vert). Une section vide fait échouer le contrôle. -->
+<!-- Commands actually run and their result (e.g. `composer phpcs` → green). An empty section fails the check. -->
 
-## À tester
+## Manual testing
 
-<!-- Ce que ni la CI ni l'auteur n'ont pu vérifier (éditeur, navigateur, rendu, données réelles). Une étape numérotée par ligne : action → résultat attendu. Cochées par le relecteur uniquement. -->
+<!-- What neither CI nor the author could verify (editor, browser, rendering, real data). One numbered step per line: action → expected result. Ticked by the reviewer only. -->
 
-1. [ ] Action → résultat attendu
+1. [ ] Action → expected result
 
-- [ ] Aucun secret ni identifiant dans le diff
+- [ ] No secret or credential in the diff
 
-## Captures d'écran
+## Screenshots
 
-<!-- Changement visuel : captures jointes par `gh pr create --attach`. Sinon une de ces deux lignes exactes : `Aucun changement visuel.` ou `Captures non publiables.` -->
+<!-- Visual change: screenshots attached with `gh pr create --attach`. Otherwise one of these two exact lines: `No visual change.` or `Screenshots cannot be published.` -->
 
-## Notes complémentaires
+## Additional notes
 
-<!-- Ce que le relecteur doit savoir, ou supprimer la section. -->
+<!-- What the reviewer needs to know, or remove the section. -->

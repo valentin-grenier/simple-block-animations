@@ -91,3 +91,7 @@ Gotchas:
 
 - Commits: Conventional Commits in English (`feat:`, `fix:`, `chore:`, `ci:`),
   capitalised subject line.
+- Pull requests and issues are written in English: this repository is public. Leave out
+  internal references (client or planning tools, private pages).
+- Pull request descriptions follow `.github/PULL_REQUEST_TEMPLATE.md`. "Checklist complete"
+  must be green before merging; it is skipped on drafts, so mark the PR ready and wait for it.
