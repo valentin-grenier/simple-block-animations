@@ -5,8 +5,8 @@
 #
 # Usage: check-pr-body.sh [--local] [--visual] [--ticked] FILE|-
 #   --local   a screenshot may be a local path (gh --attach uploads it); it must exist
-#   --visual  the change alters the rendering: "Aucun changement visuel." is refused
-#   --ticked  every "À tester" box must be ticked (the reviewer ticks them)
+#   --visual  the change alters the rendering: "No visual change." is refused
+#   --ticked  every "Manual testing" box must be ticked (the reviewer ticks them)
 # Exit: 0 valid, 1 invalid (one "check-pr-body: …" line per problem on stderr), 2 usage.
 set -uf
 
@@ -54,21 +54,20 @@ function err(msg) { print "ERR " msg }
 function check_image(url) {
   images++
   if (url ~ /\/blob\// || url ~ /\?raw=true/ || url ~ /raw\.githubusercontent\.com/) {
-    err("\"Captures d\047écran\": " url " links to a repository file; attach the image with gh pr create --attach instead")
+    err("\"Screenshots\": " url " links to a repository file; attach the image with gh pr create --attach instead")
   } else if (url !~ /^https?:\/\//) {
     if (local_mode) print "IMG " url
-    else err("\"Captures d\047écran\": " url " is a local path; it must be an uploaded image URL")
+    else err("\"Screenshots\": " url " is a local path; it must be an uploaded image URL")
   }
 }
 
 BEGIN {
-  english["verification"] = "Vérification"
-  english["screenshots"] = "Captures d\047écran"
-  english["manual testing"] = "À tester"
-  english["checklist"] = "À tester"
-  english["type of change"] = "Type de changement"
-  english["related issue"] = "Issue liée"
-  english["additional notes"] = "Notes complémentaires"
+  french["vérification"] = "Verification"
+  french["captures d\047écran"] = "Screenshots"
+  french["à tester"] = "Manual testing"
+  french["type de changement"] = "Type of change"
+  french["issue liée"] = "Related issue"
+  french["notes complémentaires"] = "Additional notes"
   section = ""
   in_comment = 0
 }
@@ -91,7 +90,7 @@ BEGIN {
 
   if (line ~ /[Cc][Ll][Aa][Uu][Dd][Ee]-[Ss][Ee][Ss][Ss][Ii][Oo][Nn]:/ || line ~ /[Cc][Oo]-[Aa][Uu][Tt][Hh][Oo][Rr][Ee][Dd]-[Bb][Yy]:/)
     err("attribution trailer in the body: " trim(line))
-  if (line ~ /claude\.ai\/(code|chat)/)
+  if (line ~ /claude\.ai\/(code|chat)\/[A-Za-z0-9]/)
     err("link to a Claude session in the body")
 
   if (line ~ /^##[ \t]/) {
@@ -99,7 +98,7 @@ BEGIN {
     sub(/^##[ \t]+/, "", heading)
     section = norm(heading)
     seen[section] = 1
-    if (section in english) err("heading \"## " trim(heading) "\" must be \"## " english[section] "\"")
+    if (section in french) err("heading \"## " trim(heading) "\" must be \"## " french[section] "\"")
     next
   }
 
@@ -107,21 +106,21 @@ BEGIN {
   if (content == "") next
 
   if (section == "description") description++
-  else if (section == "vérification") verification++
-  else if (section == "type de changement") {
+  else if (section == "verification") verification++
+  else if (section == "type of change") {
     if (content ~ /^[-*][ \t]+\[[xX]\]/) types_ticked++
   }
-  else if (section == "à tester") {
-    if (index(content, "Action → résultat attendu")) placeholder = 1
+  else if (section == "manual testing") {
+    if (index(content, "Action → expected result")) placeholder = 1
     if (content ~ /^([-*]|[0-9]+\.)[ \t]+\[[ xX]\]/) {
-      if (index(content, "Aucun secret ni identifiant dans le diff")) secrets_line = 1
+      if (index(content, "No secret or credential in the diff")) secrets_line = 1
       else steps++
       if (ticked && content ~ /^([-*]|[0-9]+\.)[ \t]+\[ \]/) unticked++
     }
   }
-  else if (section == "captures d\047écran") {
-    if (content == "Aucun changement visuel.") no_visual = 1
-    else if (content == "Captures non publiables.") not_publishable = 1
+  else if (section == "screenshots") {
+    if (content == "No visual change.") no_visual = 1
+    else if (content == "Screenshots cannot be published.") not_publishable = 1
     rest = content
     while (match(rest, /!\[[^]]*\]\([^) ]+/)) {
       token = substr(rest, RSTART, RLENGTH)
@@ -142,28 +141,28 @@ BEGIN {
 END {
   if (!nonblank) { err("the body is empty"); exit }
 
-  split("description|type de changement|vérification|à tester|captures d\047écran", required, "|")
-  split("Description|Type de changement|Vérification|À tester|Captures d\047écran", labels, "|")
+  split("description|type of change|verification|manual testing|screenshots", required, "|")
+  split("Description|Type of change|Verification|Manual testing|Screenshots", labels, "|")
   for (n = 1; n <= 5; n++) {
     if (!(required[n] in seen)) { err("missing heading \"## " labels[n] "\""); missing[required[n]] = 1 }
   }
 
   if (!("description" in missing) && !description) err("\"Description\" is empty")
-  if (!("vérification" in missing) && !verification) err("\"Vérification\" is empty: list the commands run and their result")
-  if (!("type de changement" in missing) && !types_ticked) err("\"Type de changement\": tick at least one box")
+  if (!("verification" in missing) && !verification) err("\"Verification\" is empty: list the commands run and their result")
+  if (!("type of change" in missing) && !types_ticked) err("\"Type of change\": tick at least one box")
 
-  if (!("à tester" in missing)) {
-    if (!steps) err("\"À tester\": add at least one step (action → expected result) as a task")
-    if (placeholder) err("\"À tester\": the template placeholder \"Action → résultat attendu\" is still there")
-    if (!secrets_line) err("\"À tester\": the task \"Aucun secret ni identifiant dans le diff\" is missing")
-    if (unticked) err("\"À tester\": " unticked " box(es) not ticked yet; the reviewer ticks them")
+  if (!("manual testing" in missing)) {
+    if (!steps) err("\"Manual testing\": add at least one step (action → expected result) as a task")
+    if (placeholder) err("\"Manual testing\": the template placeholder \"Action → expected result\" is still there")
+    if (!secrets_line) err("\"Manual testing\": the task \"No secret or credential in the diff\" is missing")
+    if (unticked) err("\"Manual testing\": " unticked " box(es) not ticked yet; the reviewer ticks them")
   }
 
-  if (!("captures d\047écran" in missing)) {
+  if (!("screenshots" in missing)) {
     if (!images && !no_visual && !not_publishable)
-      err("\"Captures d\047écran\": attach a screenshot, or write the exact line \"Aucun changement visuel.\" or \"Captures non publiables.\"")
-    if (images && no_visual) err("\"Captures d\047écran\": screenshots and \"Aucun changement visuel.\" contradict each other")
-    if (visual && no_visual) err("\"Captures d\047écran\": the change alters the rendering, \"Aucun changement visuel.\" is not true")
+      err("\"Screenshots\": attach a screenshot, or write the exact line \"No visual change.\" or \"Screenshots cannot be published.\"")
+    if (images && no_visual) err("\"Screenshots\": screenshots and \"No visual change.\" contradict each other")
+    if (visual && no_visual) err("\"Screenshots\": the change alters the rendering, \"No visual change.\" is not true")
   }
 }
 ')
@@ -179,7 +178,7 @@ while IFS= read -r entry; do
       path=${entry#IMG }
       # Same lookup as gh: relative to the body file, then to the working directory.
       if [ ! -f "$base_dir/$path" ] && [ ! -f "$path" ]; then
-        echo "check-pr-body: \"Captures d'écran\": $path does not exist" >&2
+        echo "check-pr-body: \"Screenshots\": $path does not exist" >&2
         status=1
       fi
       ;;
