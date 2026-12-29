@@ -6,7 +6,7 @@
  * Version: 2.2.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
- * Tested up to: 7.1
+ * Tested up to: 7.2
  * Author: Valentin Grenier
  * Author URI: https://www.linkedin.com/in/valentin-grenier/
  * License: GPL v2 or later
